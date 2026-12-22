@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscription Quote</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#17212b;background:#f3f6f9}
+*{box-sizing:border-box}
+main{max-width:680px;margin:56px auto;padding:0 20px}
+h1{font-size:2rem;margin:0 0 8px;color:#1d3c61}
+p{line-height:1.55;color:#475569;margin:0 0 24px}
+form,section{background:white;border:1px solid #dce3e9;border-radius:12px;padding:24px;margin-bottom:16px}
+fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:grid;gap:7px;font-weight:600;font-size:.9rem}
+input,button{font:inherit;border:1px solid #bdc8d4;border-radius:6px;padding:10px;min-width:0;width:100%}
+button{background:#1d3c61;color:#fff;border:0;font-weight:600;margin-top:20px;cursor:pointer}
+button:disabled{opacity:.65;cursor:wait}
+output{font-size:2rem;font-weight:700;color:#1d3c61;display:block;margin:8px 0}
+#error{color:#b42318;font-weight:600;margin:12px 0 0}
+small{color:#475569}
+@media(max-width:500px){main{margin:24px auto}fieldset{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Subscription Quote</h1>
+<p>Independent demo using synthetic subscription data. Calculate a monthly rate prorated by inclusive active service days.</p>
+<form id="quote">
+<fieldset>
+<label>Billing month (first day)<input name="billingMonth" type="date" value="2026-01-01" required></label>
+<label>Monthly rate (units)<input name="monthlyRate" type="number" min="0" max="1000000000" step="0.01" value="3100" required></label>
+<label>Service start<input name="serviceStart" type="date" value="2026-01-16" required></label>
+<label>Service end<input name="serviceEnd" type="date" value="2026-01-31" required></label>
+</fieldset>
+<button type="submit">Calculate quote</button>
+<p id="error" role="alert" hidden></p>
+</form>
+<section id="result" hidden aria-live="polite">
+<small>Prorated quote (currency units)</small>
+<output id="amount"></output>
+<div id="details"></div>
+</section>
+<small>Demo only; no invoicing, taxes, payment processing, or persistent customer data.</small>
+</main>
+<script>
+const form=document.querySelector('#quote'), error=document.querySelector('#error'), result=document.querySelector('#result'), button=form.querySelector('button');
+form.addEventListener('submit',async e=>{
+ e.preventDefault();error.hidden=true;result.hidden=true;button.disabled=true;
+ const values=Object.fromEntries(new FormData(form));values.monthlyRate=Number(values.monthlyRate);
+ try{
+  const response=await fetch('/api/quotes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||data.title||'Unable to calculate quote.');
+  document.querySelector('#amount').textContent=Number(data.quoteAmount).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.querySelector('#details').textContent=data.activeDays+' active days out of '+data.daysInMonth+' calendar days.';
+  result.hidden=false;
+ }catch(e){error.textContent=e.message;error.hidden=false}
+ finally{button.disabled=false}
+});
+</script>
+</body></html>
