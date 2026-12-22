@@ -1,11 +1,13 @@
 # Subscription Quote Demo
 
+[![Build and self-test](https://github.com/oding-dev/subscription-quote-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/oding-dev/subscription-quote-demo/actions/workflows/ci.yml)
+
 An independent, small ASP.NET Core (.NET 8) portfolio demonstration using synthetic data. It illustrates a date-based proration rule, request validation, REST API, a basic web UI, and executable regression checks. It does not contain client code or client-specific business rules.
 
 **Implementation status:** Successfully built and tested
 locally with .NET 8. All 9 automated self-tests passed.
 Manual UI calculation and cross-month validation passed.
-GitHub Actions CI verification is pending.
+GitHub Actions CI build and self-test workflow passed.
 
 This is an independent portfolio demonstration using
 synthetic data, not a production billing application.
